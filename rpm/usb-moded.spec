@@ -21,6 +21,7 @@ BuildRequires: libtool
 Requires: lsof
 Requires: usb-moded-configs
 Requires: busybox-symlinks-dhcp
+Requires: iproute
 Requires(post): systemd
 Requires(postun): systemd
 Conflicts: dsme < 0.79.0

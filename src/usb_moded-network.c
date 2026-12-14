@@ -1207,7 +1207,15 @@ network_up(const modedata_t *data)
     }
     else
     {
-        snprintf(command, sizeof command,"ifconfig %s %s netmask %s", interface, address, netmask);
+        /* Remove the address of an earlier network_up(), "ip addr add" fails on it */
+        snprintf(command, sizeof command,"ip addr flush dev %s", interface);
+        common_system(command);
+
+        snprintf(command, sizeof command,"ip addr add %s/%s dev %s", address, netmask, interface);
+        if( common_system(command) != 0 )
+            goto EXIT;
+
+        snprintf(command, sizeof command,"ip link set %s up", interface);
         if( common_system(command) != 0 )
             goto EXIT;
     }
@@ -1215,7 +1223,7 @@ network_up(const modedata_t *data)
     /* TODO: Check first if there is a gateway set */
     if( gateway )
     {
-        snprintf(command, sizeof command,"route add default gw %s", gateway);
+        snprintf(command, sizeof command,"ip route add default via %s", gateway);
         if( common_system(command) != 0 )
             goto EXIT;
     }
@@ -1253,7 +1261,7 @@ network_down(const modedata_t *data)
     log_debug("iface=%s nat=%d", interface ?: "n/a", data->nat);
 
     if( interface ) {
-        snprintf(command, sizeof command,"ifconfig %s down", interface);
+        snprintf(command, sizeof command,"ip link set %s down", interface);
         common_system(command);
     }
 
